@@ -9,6 +9,15 @@
             "args": [
                 "-s"
             ]
+        },
+        {
+            "name": "CLI help",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "phy_imports_resolver",
+            "args": [
+                "--help"
+            ]
         }
     ],
 }

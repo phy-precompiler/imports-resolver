@@ -1,10 +1,11 @@
 """ cli app by `click` """
 # imports
 from pathlib import Path
+from typing import Literal, Annotated
 
 # import optional dependencies
 try:
-    import click
+    import typer
     from graphviz import Digraph
 
 except ImportError as err:
@@ -16,6 +17,9 @@ except ImportError as err:
 # local imports
 from phy_imports_resolver.types import ModuleImportsNode
 from phy_imports_resolver import ImportResolver
+
+# CLI app
+cli_app = typer.Typer()
 
 
 def _add_children_to_diagram(
@@ -42,28 +46,30 @@ def _mod_imports_node_to_diagram(mod_imports_node: ModuleImportsNode, output_pat
     print(f'Diagram image saved to {output_path}.')
 
 
-@click.command(name='resolve-imports')
-@click.argument(
-    'file', 
-    type=click.Path(exists=True)
-)
-@click.option(
-    '--format',
-    '-f',
-    'output_format',
-    type=click.Choice(['xml', 'png', 'svg'], case_sensitive=False),
-    default='xml',
-    show_default=True,
-    help='Specify the output format',
-)
-@click.option(
-    '--output',
-    '-o',
-    default=None,
-    type=click.Path(),
-    help='Optional output file path.',
-)
-def cli_app(file: str, output_format: str, output: str):
+@cli_app.command()
+def cli_endpoint_main(
+        file: Path = typer.Argument(
+            ...,
+            exists=True,
+            help='Input file path',
+        ),
+        output_format: Annotated[
+            Literal['xml', 'png', 'svg'], 
+            typer.Option(
+                '--format',
+                '-f',
+                help='Specify the output format',
+                case_sensitive=False,
+                rich_help_panel=None,
+            )
+        ] = 'xml',
+        output: Path = typer.Option(
+            None,
+            "--output",
+            "-o",
+            help="Optional output file path.",
+        ),
+    ):
     """ Resolve the imports of a python file or module, recursively.
     
     FILE: path to the entry code file.
@@ -77,7 +83,7 @@ def cli_app(file: str, output_format: str, output: str):
     # if no output specified, print xml to stdout
     resolved_tree_repr = str(resolved_node)
     if output is None:
-        click.echo(resolved_tree_repr)
+        typer.echo(resolved_tree_repr)
 
     # if output specified, output to file
     else:
@@ -97,5 +103,4 @@ def cli_app(file: str, output_format: str, output: str):
 
 def main():
     """ expose method entry to `pyproject.toml` script spec """
-    # this is click command; pylint: disable=no-value-for-parameter
     cli_app()
