@@ -24,7 +24,9 @@ class ImportResolver:
     project_dir: Path
     resolved_mod: Set[Module]  # avoid circular imports
 
-    def __init__(self, project_dir: Path = None):
+    verbose_logging: bool
+
+    def __init__(self, project_dir: Path = None, verbose_logging: bool = False):
         """ Init resolver with project directory. 
         
         Project is the directory that look for python modules, it is usually the current work directory. 
@@ -39,6 +41,8 @@ class ImportResolver:
 
         self.project_dir = project_dir
         self.resolved_mod = set()
+
+        self.verbose_logging = verbose_logging
 
     def start(self, entry_file: Path) -> FileModuleImportsNode | None:
         """ entry file to start resolving """
@@ -118,7 +122,9 @@ class ImportResolver:
         """ 'import' ','.dotted_as_name+ """
         _ = kwargs
         _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_ast))
-        print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
+
+        if self.verbose_logging:
+            print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
 
         mod_imports_node_list: List[ModuleImportsNode] = []
 
@@ -145,7 +151,9 @@ class ImportResolver:
         """
         _ = kwargs
         _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_from_ast))
-        print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
+        
+        if self.verbose_logging:
+            print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
 
         mod_imports_node_list: List[ModuleImportsNode] = []
         from_level = import_from_ast.level

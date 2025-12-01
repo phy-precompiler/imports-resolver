@@ -1,6 +1,6 @@
 [project]
 name = "phy-imports-resolver"
-version = "0.1.3"
+version = "0.1.4"
 description = "Resolve imports of a python file or module, with site packages & builtin modules excluded."
 authors = [
     {name = "Alfred DU",email = "ihearmywords@hotmail.com"}

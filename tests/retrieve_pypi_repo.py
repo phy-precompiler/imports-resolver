@@ -1,4 +1,5 @@
 """ Retrieve top pypi project repositories. """
+# pylint: disable=missing-function-docstring
 
 # imports
 import random
@@ -10,7 +11,7 @@ import requests
 import git
 
 # local imports
-from ._common import TMP_DIR
+from tests._common import TMP_DIR
 
 
 # constants
@@ -60,7 +61,6 @@ def clone_repo(package_name: str, repo_url: str = None) -> Optional[Path]:
     return None
 
 
-# pylint: disable=missing-function-docstring
 def main():
     for package_name in retrieve_top_pypi_packages(32, n=100):
         repo_url = get_repo_url(package_name)

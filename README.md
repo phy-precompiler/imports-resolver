@@ -46,8 +46,7 @@ To resolve the imports tree:
 + Firstly you MUST specify a root directory named `project_dir` to search within; in this case, 
 it is `src`. If `project_dir` is not explicitly provided, current directory is used.
 
-+ An entry file path is also required as the start point for the resolver to search from. If you want to resolve from 
-a package instead a file, use the `__init__.py` file of the package as the entry file.
++ An entry file path is also required as the start point for the resolver to search from. If you want to resolve from a package instead of a file, use the `__init__.py` file of the package as the entry file.
 
 In this case, if `script1.py` is the entry file to resolve, call the `resolve(entry_file)` method:
 
@@ -82,7 +81,8 @@ Usage: phy-resolve-imports [OPTIONS] FILE
 
   Resolve the imports of a python file or module, recursively.
 
-  FILE: path to the entry code file.
+  FILE: path to the entry code file; to resolve package, use path 
+        of the `__init__.py` file of the package.
 
 Options:
   -f, --format [xml|png|svg]  Specify the output format  [default: xml]

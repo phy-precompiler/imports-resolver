@@ -1,5 +1,6 @@
-# pylint: disable=missing-function-docstring
 """ test `phy_imports_resolver/_resolve_import.py` """
+# pylint: disable=missing-function-docstring
+
 # imports
 import os
 import shutil
@@ -11,8 +12,8 @@ import pytest
 # local imports
 from phy_imports_resolver.resolver import ImportResolver
 
-from ._common import SRC_DIR, TEST_OUTPUT_DIR, TMP_DIR
-from .retrieve_pypi_repo import clone_repo
+from tests._common import SRC_DIR, TEST_OUTPUT_DIR, TMP_DIR
+from tests.retrieve_pypi_repo import clone_repo
 
 
 @pytest.mark.skip()

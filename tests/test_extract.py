@@ -1,5 +1,6 @@
-# pylint: disable=missing-function-docstring
 """ test extract import ast nodes """
+# pylint: disable=missing-function-docstring
+
 # imports
 import ast as builtin_ast
 import pytest
@@ -9,7 +10,7 @@ from phy_imports_resolver._extractor import extract_import_ast_nodes
 
 
 # constants
-from ._common import SRC_DIR
+from tests._common import SRC_DIR
 
 
 @pytest.mark.skip()

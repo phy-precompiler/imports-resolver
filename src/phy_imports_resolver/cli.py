@@ -6,6 +6,7 @@ from typing import Literal, Annotated
 # import optional dependencies
 try:
     import typer
+    from rich.console import Console
     from graphviz import Digraph
 
 except ImportError as err:
@@ -20,6 +21,7 @@ from phy_imports_resolver import ImportResolver
 
 # CLI app
 cli_app = typer.Typer()
+console = Console()
 
 
 def _add_children_to_diagram(
@@ -51,7 +53,16 @@ def cli_endpoint_main(
         file: Path = typer.Argument(
             ...,
             exists=True,
-            help='Input file path',
+            help=(
+                'Path of the entry file; to resolve package, '
+                'use path of the `__init__.py` file of the package'
+            )
+        ),
+        verbose: bool = typer.Option(
+            False,
+            "--verbose",
+            "-v",
+            help="Print verbose log",
         ),
         output_format: Annotated[
             Literal['xml', 'png', 'svg'], 
@@ -70,15 +81,13 @@ def cli_endpoint_main(
             help="Optional output file path.",
         ),
     ):
-    """ Resolve the imports of a python file or module, recursively.
-    
-    FILE: path to the entry code file.
-    """
+    """ Resolve the imports of a python file or module, recursively. """
     project_dir = Path.cwd().resolve()
-    resolver = ImportResolver(project_dir=project_dir)
+    resolver = ImportResolver(project_dir=project_dir, verbose_logging=verbose)
 
-    entry_file_path = Path(file).resolve()
-    resolved_node = resolver.start(entry_file_path)
+    with console.status('fetching ...', spinner='line'):
+        entry_file_path = Path(file).resolve()
+        resolved_node = resolver.start(entry_file_path)
 
     # if no output specified, print xml to stdout
     resolved_tree_repr = str(resolved_node)
