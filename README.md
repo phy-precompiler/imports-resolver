@@ -113,3 +113,12 @@ pydoc-markdown -I src -m phy_imports_resolver.types --render-toc > docs/types.md
 This package DOES NOT support `importlib` to dynamically import modules, for the module imported by `importlib` can be
 variable and thus can only be determined at runtime; otherwise, if the the module imported by `importlib` is
 constant string, the developer can absolutely use import statement (non-top-placed) instead.
+
+
+# Develop
+
+Build the package with `uv`:
+
+```shell
+uv build
+```

@@ -4,6 +4,7 @@ __pycache__/
 
 .venv/
 dist/
+uv.lock
 
 tmp/
 tests/output/

@@ -1,6 +1,6 @@
 [project]
 name = "phy-imports-resolver"
-version = "0.1.4"
+version = "0.1.5"
 description = "Resolve imports of a python file or module, with site packages & builtin modules excluded."
 authors = [
     {name = "Alfred DU",email = "ihearmywords@hotmail.com"}
@@ -30,30 +30,26 @@ cli = [
     "typer>=0.20.0,<0.21.0", 
     "graphviz>=0.21,<0.22"
 ]
+dev=[
+    "gitpython>=3.1.44",
+    "graphviz>=0.21",
+    "mypy>=1.18.2",
+    "pydoc-markdown>=4.8.2",
+    "pylint>=4.0.2",
+    "pytest-dependency>=0.6.0",
+    "pytest>=8.3.5",
+    "requests>=2.32.3",
+    "tox>=4.32.0",
+    "typer>=0.20.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11"]
+build-backend = "uv_build"
 
 # to be collected by `phy_cli` meta command
 [project.entry-points."phy_sub_commands"]
 cli_app = "phy_imports_resolver.cli:cli_app"
 
-
-[tool.poetry]
-packages = [{include = "phy_imports_resolver", from = "src"}]
-
-[tool.poetry.scripts]
+[project.scripts]
 phy-resolve-imports = "phy_imports_resolver.cli:main"
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
-
-[tool.poetry.group.dev.dependencies]
-gitpython = "^3.1.44"
-graphviz = "^0.21"
-mypy = "^1.18.2"
-pydoc-markdown = "^4.8.2"
-pylint = "^4.0.2"
-pytest = "^8.3.5"
-pytest-dependency = "^0.6.0"
-requests = "^2.32.3"
-tox = "^4.32.0"
-typer = "^0.20.0"
