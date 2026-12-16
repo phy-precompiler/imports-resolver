@@ -5,6 +5,9 @@
 
 # imports
 import ast as builtin_ast
+import token as builtin_token
+import tokenize as builtin_tokenize
+from pathlib import Path
 import xml.etree.ElementTree as ET
 from abc import ABC
 from dataclasses import dataclass
@@ -478,3 +481,104 @@ class NodeVisitor:
             # pylint: disable=not-callable
             return visit_method(node, *args, **kwargs)
         return self.generic_visit(node, *args, **kwargs)
+
+
+class GeneratedParser:
+    """ Minimal parser that generates `phy` ast nodes; only `Import` & `ImportFrom` statements
+    are parsed. DO replace this with actual `phy` parser.
+    """
+
+    # instance attributes
+    _mod_ast: mod | None
+
+    def __init__(self, stmts: List[stmt] | None = None):
+        """ RENINDER: though imports statements will not be missed, they may lost the original 
+        structures, for example, import statements within functions are flattened to module 
+        level. This will finally addressed by replacement with actual phy parser.
+        """
+        self._mod_ast = Module(body=stmts, type_ignores=[]) if stmts else None
+
+
+    class _BuiltinImportAstVisitor(builtin_ast.NodeVisitor):
+        """ inner class to gather builtin imports """
+
+        # instance attributes
+        imported_ast_nodes: List[Import | ImportFrom]
+
+        def __init__(self):
+            """ constructor """
+            super().__init__()
+            self.imported_ast_nodes = []
+
+        def visit_Import(self, node: builtin_ast.Import):
+            """ override `visit_Import` method """
+            self.imported_ast_nodes.append(
+                Import(
+                    names=[
+                        alias(
+                            name=_builtin_alias.name,
+                            asname=_builtin_alias.asname,
+                            lineno=_builtin_alias.lineno,
+                            col_offset=_builtin_alias.col_offset,
+                            end_lineno=_builtin_alias.end_lineno,
+                            end_col_offset=_builtin_alias.end_col_offset,
+                        )
+                        for _builtin_alias in node.names
+                    ],
+                    is_lazy=None,
+                    lineno=node.lineno,
+                    col_offset=node.col_offset,
+                    end_lineno=node.end_lineno,
+                    end_col_offset=node.end_col_offset,
+                )
+            )
+            self.generic_visit(node)
+
+        def visit_ImportFrom(self, node: builtin_ast.ImportFrom):
+            """ override `visit_ImportFrom` method """
+            self.imported_ast_nodes.append(
+                ImportFrom(
+                    module=node.module,
+                    names=[
+                        alias(
+                            name=_builtin_alias.name,
+                            asname=_builtin_alias.asname,
+                            lineno=_builtin_alias.lineno,
+                            col_offset=_builtin_alias.col_offset,
+                            end_lineno=_builtin_alias.end_lineno,
+                            end_col_offset=_builtin_alias.end_col_offset,
+                        )
+                        for _builtin_alias in node.names
+                    ],
+                    level=node.level,
+                    is_lazy=None,
+                    lineno=node.lineno,
+                    col_offset=node.col_offset,
+                    end_lineno=node.end_lineno,
+                    end_col_offset=node.end_col_offset,
+                )
+            )
+            self.generic_visit(node)
+
+    @classmethod
+    def parse_file(cls, file: Path) -> 'GeneratedParser':
+        """ parse code file as ast root node """
+        # get file encoding by builtin tokenizer
+        _encoding = 'utf-8'  # default encoding
+        with builtin_tokenize.open(file) as _f:
+            for _tok in builtin_tokenize.generate_tokens(_f.readline):
+                if _tok.type == builtin_token.ENCODING:
+                    _encoding = _tok.string
+                break  # encoding token is placed first or omitted
+        
+        # parse code file; may throw syntax error
+        with file.open('r', encoding=_encoding) as _f:
+            _builtin_mod_ast = builtin_ast.parse(_f.read(), filename=str(file))
+
+            _builtin_imports_visitor = cls._BuiltinImportAstVisitor()
+            _builtin_imports_visitor.visit(_builtin_mod_ast)
+            return cls(_builtin_imports_visitor.imported_ast_nodes)
+
+    def start(self) -> mod | None:
+        """ start entry """
+        return self._mod_ast

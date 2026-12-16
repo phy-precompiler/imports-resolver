@@ -4,31 +4,13 @@ import ast as builtin_ast
 import token as builtin_token
 import tokenize as builtin_tokenize
 from pathlib import Path
-from typing import List, Union
+from typing import List
 
 # local imports
-from phy_imports_resolver._phy_compat import AstNode, Import, ImportFrom, NodeVisitor
+from phy_imports_resolver._phy_compat import AstNode, Import, ImportFrom, NodeVisitor, GeneratedParser
 
 # typings
 ImportUnionAst = Import | ImportFrom
-
-
-# TODO: use `phy-core` parser
-class _Parser:
-    
-    def parse(self, file: Path) -> AstNode:
-        """ parse code file as ast root node """
-        # get file encoding by builtin tokenizer
-        _encoding = 'utf-8'  # default encoding
-        with builtin_tokenize.open(file) as _f:
-            for _tok in builtin_tokenize.generate_tokens(_f.readline):
-                if _tok.type == builtin_token.ENCODING:
-                    _encoding = _tok.string
-                break  # encoding token is placed first or omitted
-        
-        # parse code file
-        with file.open('r', encoding=_encoding) as _f:
-            return builtin_ast.parse(_f.read(), filename=str(file))
 
 
 class _ImportAstVisitor(NodeVisitor):
@@ -54,8 +36,8 @@ class _ImportAstVisitor(NodeVisitor):
 
 def extract_import_ast_nodes(file: Path) -> List[ImportUnionAst]:
     """ extract import ast node from code """
-    parser = _Parser()
-    ast_root = parser.parse(file)
+    parser = GeneratedParser.parse_file(file)
+    ast_root = parser.start()
     
     visitor = _ImportAstVisitor()
     visitor.visit(ast_root)
