@@ -11,7 +11,6 @@ from phy_imports_resolver._extractor import extract_import_ast_nodes, ImportUnio
 # constants
 
 # Search for python code file with these file suffixes by module name. 
-# TODO: replace to ('.phy', ) when release
 SEARCH_FOR_SUFFIXES: Tuple[str, ...] = ('.py', '.pyi')
 
 

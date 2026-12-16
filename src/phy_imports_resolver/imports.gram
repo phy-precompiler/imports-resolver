@@ -7,12 +7,17 @@ start:
     | import_name
     | import_from
 
+import_name:
+    | "lazy" 'import' dotted_as_names 
+    | 'import' dotted_as_names 
 
-import_name: 'import' dotted_as_names 
 # note below: the ('.' | '...') is necessary because '...' is tokenized as ELLIPSIS
 import_from:
+    | "lazy" 'from' ('.' | '...')* dotted_name 'import' import_from_targets 
+    | "lazy" 'from' ('.' | '...')+ 'import' import_from_targets 
     | 'from' ('.' | '...')* dotted_name 'import' import_from_targets 
-    | 'from' ('.' | '...')+ 'import' import_from_targets 
+    | 'from' ('.' | '...')+ 'import' import_from_targets
+
 import_from_targets:
     | '(' import_from_as_names [','] ')' 
     | import_from_as_names !','
@@ -21,6 +26,7 @@ import_from_as_names:
     | ','.import_from_as_name+ 
 import_from_as_name:
     | NAME ['as' NAME ] 
+
 dotted_as_names:
     | ','.dotted_as_name+ 
 dotted_as_name:

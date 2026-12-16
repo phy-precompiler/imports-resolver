@@ -6,16 +6,17 @@ import tokenize as builtin_tokenize
 from pathlib import Path
 from typing import List, Union
 
-# TODO: use `phy-core` ast node
-_AstNode = builtin_ast.AST
+# local imports
+from phy_imports_resolver._phy_compat import AstNode, Import, ImportFrom, NodeVisitor
 
-ImportUnionAst = Union[builtin_ast.Import, builtin_ast.ImportFrom]
+# typings
+ImportUnionAst = Import | ImportFrom
 
 
 # TODO: use `phy-core` parser
 class _Parser:
     
-    def parse(self, file: Path) -> _AstNode:
+    def parse(self, file: Path) -> AstNode:
         """ parse code file as ast root node """
         # get file encoding by builtin tokenizer
         _encoding = 'utf-8'  # default encoding
@@ -30,8 +31,7 @@ class _Parser:
             return builtin_ast.parse(_f.read(), filename=str(file))
 
 
-# TODO: use `phy-core` visitor
-class _ImportAstVisitor(builtin_ast.NodeVisitor):
+class _ImportAstVisitor(NodeVisitor):
 
     # instance attributes
     imported_ast_nodes: List[ImportUnionAst]
