@@ -94,7 +94,7 @@ def test_resolve_pypi_package_module():
 
 @pytest.mark.skip()
 def test_resolve_result_coverage():
-    lib_name = 'pandas'
+    lib_name = 'django'
     project_dir = TMP_DIR / lib_name
     project_src_dir = project_dir / lib_name
 
@@ -116,6 +116,9 @@ def test_resolve_result_coverage():
         if _py_file_name not in xml_str:
             if _py_file_name not in missed_file_names:
                 print(f'Not included in resolved tree: {_dir} / {_py_file_name}')
-                missed_file_names.append(_py_file_name)
+
+                # skip test files
+                if not _py_file_name.startswith('test_'):
+                    missed_file_names.append(_py_file_name)
 
     pprint(missed_file_names)
