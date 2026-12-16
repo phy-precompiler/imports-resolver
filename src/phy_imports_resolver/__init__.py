@@ -1,5 +1,6 @@
-""" Resolve imports of a python file or module, exclude site packages & builtin modules. """
-__version__ = "0.1.5"
+"""Resolve imports of a python file or module, exclude site packages & builtin modules."""
+
+__version__ = '0.1.6rc1'
 __all__ = [
     'resolve',
     'FileModuleImportsNode',
@@ -15,7 +16,7 @@ from phy_imports_resolver.types import FileModuleImportsNode, PackageModuleImpor
 
 
 def resolve(entry_file: Path, project_dir: Path = None) -> FileModuleImportsNode | None:
-    """ Resolve imports from entry code file, within given search directory. If no search directory is 
+    """Resolve imports from entry code file, within given search directory. If no search directory is
     given, current work directory is used.
     """
     resolver = ImportResolver(project_dir=project_dir)

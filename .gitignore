@@ -4,6 +4,7 @@ __pycache__/
 
 .venv/
 dist/
+mise.toml
 uv.lock
 
 tmp/

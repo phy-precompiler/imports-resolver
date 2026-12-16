@@ -1,24 +1,26 @@
-""" resolve import relationship among modules """
+"""resolve import relationship among modules"""
+
 # imports
 import os
-import ast as builtin_ast
 from pathlib import Path
 from typing import List, Set
 
+from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
+
 # local imports
 from phy_imports_resolver.types import (
-    SEARCH_FOR_SUFFIXES, 
-    Module, 
-    ModuleFile, 
-    ModulePackage, 
-    ModuleImportsNode, 
-    FileModuleImportsNode, 
-    PackageModuleImportsNode
+    FileModuleImportsNode,
+    Module,
+    ModuleFile,
+    ModuleImportsNode,
+    ModulePackage,
+    PackageModuleImportsNode,
+    SEARCH_FOR_SUFFIXES,
 )
 
 
 class ImportResolver:
-    """ resolve importing chain from given entry code file, searching within given project path """
+    """resolve importing chain from given entry code file, searching within given project path"""
 
     # instance attributes
     project_dir: Path
@@ -27,9 +29,9 @@ class ImportResolver:
     verbose_logging: bool
 
     def __init__(self, project_dir: Path = None, verbose_logging: bool = False):
-        """ Init resolver with project directory. 
-        
-        Project is the directory that look for python modules, it is usually the current work directory. 
+        """Init resolver with project directory.
+
+        Project is the directory that look for python modules, it is usually the current work directory.
         """
         if project_dir is None:
             project_dir = Path.cwd()
@@ -45,7 +47,7 @@ class ImportResolver:
         self.verbose_logging = verbose_logging
 
     def start(self, entry_file: Path) -> FileModuleImportsNode | None:
-        """ entry file to start resolving """
+        """entry file to start resolving"""
         # clear resolved
         self.resolved_mod = set()
 
@@ -55,41 +57,45 @@ class ImportResolver:
         if entry_file.stem != '__init__':  # file module
             mod_file = ModuleFile.create_or_err(name=entry_file.stem, path=entry_file)
             return self._resolve_mod_file(mod_file)  # type: ignore[arg-type]
-        
+
         else:  # package module
             pkg_dir = entry_file.parent.resolve()
             mod_pkg = ModulePackage.create_or_err(name=pkg_dir.stem, path=pkg_dir)
             return self._resolve_mod_pkg(mod_pkg)  # type: ignore[arg-type, return-value]
 
     def _resolve_mod_file(self, mod_file: ModuleFile, **kwargs) -> FileModuleImportsNode | None:
-        """ resolve imports of specified module of file """
+        """resolve imports of specified module of file"""
         if mod_file in self.resolved_mod:
             return None
-        
+
         # create node with imports un-resolved
         mod_file_imports_node = FileModuleImportsNode(
-            mod=mod_file, 
-            project_dir=self.project_dir, 
-            code=kwargs.get('code')
+            mod=mod_file, project_dir=self.project_dir, code=kwargs.get('code')
         )
         self.resolved_mod.add(mod_file)
 
         for _import_union_ast in mod_file.extract_import_ast():
-            if isinstance(_import_union_ast, builtin_ast.Import):
-                mod_file_imports_node.imports += self._resolve_import_ast(_import_union_ast, mod_file)
+            if isinstance(_import_union_ast, Import):
+                mod_file_imports_node.imports += self._resolve_import_ast(
+                    _import_union_ast, mod_file
+                )
 
-            elif isinstance(_import_union_ast, builtin_ast.ImportFrom):
-                mod_file_imports_node.imports += self._resolve_import_from_ast(_import_union_ast, mod_file)
+            elif isinstance(_import_union_ast, ImportFrom):
+                mod_file_imports_node.imports += self._resolve_import_from_ast(
+                    _import_union_ast, mod_file
+                )
 
             else:
                 raise TypeError  # never occurs
-        
+
         return mod_file_imports_node
-    
-    def _resolve_mod_pkg(self, mod_pkg: ModulePackage, **kwargs) -> PackageModuleImportsNode | None:
-        """ Resolve imports of specified module of package. 
-        
-        The imports of package module is considered as those of its dunder init file. If the package is native namespace 
+
+    def _resolve_mod_pkg(
+        self, mod_pkg: ModulePackage, **kwargs
+    ) -> PackageModuleImportsNode | None:
+        """Resolve imports of specified module of package.
+
+        The imports of package module is considered as those of its dunder init file. If the package is native namespace
         package, it is the submodule that should not be resolved instead of the super package.
         """
         if mod_pkg in self.resolved_mod:
@@ -101,27 +107,24 @@ class ImportResolver:
                 return None
 
             mod_pkg_imports_node = PackageModuleImportsNode(
-                mod=mod_pkg,
-                project_dir=self.project_dir,
-                code=kwargs.get('code')
+                mod=mod_pkg, project_dir=self.project_dir, code=kwargs.get('code')
             )
             self.resolved_mod.add(mod_pkg_imports_node)  # type: ignore[arg-type]
 
-            init_mod_file_imports_node = self._resolve_mod_file(init_mod_file, code=kwargs.get('code'))
+            init_mod_file_imports_node = self._resolve_mod_file(
+                init_mod_file, code=kwargs.get('code')
+            )
             mod_pkg_imports_node.imports = init_mod_file_imports_node.imports
             return mod_pkg_imports_node
-            
+
         raise FileNotFoundError(str(mod_pkg.path / '__init__.*'))
-    
+
     def _resolve_import_ast(
-        self, 
-        import_ast: builtin_ast.Import, 
-        mod_file: ModuleFile,
-        **kwargs
+        self, import_ast: Import, mod_file: ModuleFile, **kwargs
     ) -> List[ModuleImportsNode]:
-        """ 'import' ','.dotted_as_name+ """
+        """'import' ','.dotted_as_name+"""
         _ = kwargs
-        _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_ast))
+        _code = unparse(import_ast)
 
         if self.verbose_logging:
             print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
@@ -138,20 +141,17 @@ class ImportResolver:
                 mod_imports_node_list.append(mod_imports_node)
 
         return mod_imports_node_list
-    
+
     def _resolve_import_from_ast(
-        self, 
-        import_from_ast: builtin_ast.ImportFrom, 
-        mod_file: ModuleFile,
-        **kwargs
+        self, import_from_ast: ImportFrom, mod_file: ModuleFile, **kwargs
     ) -> List[ModuleImportsNode]:
-        """ import_from:
-            | 'from' ('.' | '...')* dotted_name 'import' import_from_targets 
-            | 'from' ('.' | '...')+ 'import' import_from_targets 
+        """import_from:
+        | 'from' ('.' | '...')* dotted_name 'import' import_from_targets
+        | 'from' ('.' | '...')+ 'import' import_from_targets
         """
         _ = kwargs
-        _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_from_ast))
-        
+        _code = unparse(import_from_ast)
+
         if self.verbose_logging:
             print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
 
@@ -164,7 +164,7 @@ class ImportResolver:
             while from_level:
                 mod_path = mod_path.parent
                 from_level -= 1
-                
+
         # level = 0: 'from' dotted_name 'import' import_from_targets
         else:
             mod_path = self.project_dir
@@ -192,7 +192,7 @@ class ImportResolver:
                 if import_sub_name == '*':
                     continue
 
-                # submodule 
+                # submodule
                 if submod_file := mod_pkg.get_submod_file(import_sub_name):
                     if mod_imports_node := self._resolve_mod_file(submod_file, code=_code):  # type: ignore[assignment]
                         mod_imports_node_list.append(mod_imports_node)
@@ -200,18 +200,18 @@ class ImportResolver:
                 if submod_pkg := mod_pkg.get_submod_pkg(import_sub_name):
                     if mod_imports_node := self._resolve_mod_pkg(submod_pkg, code=_code):
                         mod_imports_node_list.append(mod_imports_node)
-        
+
         # from module is file
         for _suffix in SEARCH_FOR_SUFFIXES:
             abs_import_path = abs_import_path.with_suffix(_suffix).resolve()
             if mod_file := ModuleFile.create_or_null(name=import_name, path=abs_import_path):  # type: ignore[assignment]
                 if mod_imports_node := self._resolve_mod_file(mod_file, code=_code):  # type: ignore[assignment]
                     mod_imports_node_list.append(mod_imports_node)
-            
+
         return mod_imports_node_list
-    
+
     def _resolve_import_name(self, import_name: str, **kwargs) -> ModuleImportsNode | None:
-        """ Resolve import name for path of file module or package. 
+        """Resolve import name for path of file module or package.
 
         Import name should be absolute, no relative symbol '.' or '..' is allowed.
         """
@@ -227,7 +227,7 @@ class ImportResolver:
 
         if mod_pkg := ModulePackage.create_or_null(name=import_name, path=abs_import_path):
             return self._resolve_mod_pkg(mod_pkg, code=kwargs.get('code'))
-        
+
         # imported is file
         for _suffix in SEARCH_FOR_SUFFIXES:
             abs_import_path = abs_import_path.with_suffix(_suffix).resolve()

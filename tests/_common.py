@@ -1,7 +1,7 @@
-""" shared constants, variables & methods """
+"""shared constants, variables & methods"""
+
 # imports
 from pathlib import Path
-
 
 # constants
 TEST_DIR = Path(__file__).resolve().parent
