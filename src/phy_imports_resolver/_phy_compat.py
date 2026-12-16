@@ -618,3 +618,52 @@ class GeneratedParser:
     def start(self) -> mod | None:
         """start entry"""
         return self._mod_ast
+
+
+def unparse(node: AstNode) -> str:
+    """ unparse `phy` AST; this is only an compatible version """
+    _builtin_ast = None
+    if isinstance(node, Import):
+        _builtin_ast = builtin_ast.Import(
+            names=[
+                alias(
+                    name=_builtin_alias.name,
+                    asname=_builtin_alias.asname,
+                    lineno=_builtin_alias.lineno,
+                    col_offset=_builtin_alias.col_offset,
+                    end_lineno=_builtin_alias.end_lineno,
+                    end_col_offset=_builtin_alias.end_col_offset,
+                )
+                for _builtin_alias in node.names
+            ],
+            lineno=node.lineno,
+            col_offset=node.col_offset,
+            end_lineno=node.end_lineno,
+            end_col_offset=node.end_col_offset,
+        )
+
+    elif isinstance(node, ImportFrom):
+        _builtin_ast = builtin_ast.ImportFrom(
+            module=node.module,
+            names=[
+                alias(
+                    name=_builtin_alias.name,
+                    asname=_builtin_alias.asname,
+                    lineno=_builtin_alias.lineno,
+                    col_offset=_builtin_alias.col_offset,
+                    end_lineno=_builtin_alias.end_lineno,
+                    end_col_offset=_builtin_alias.end_col_offset,
+                )
+                for _builtin_alias in node.names
+            ],
+            level=node.level,
+            is_lazy=None,
+            lineno=node.lineno,
+            col_offset=node.col_offset,
+            end_lineno=node.end_lineno,
+            end_col_offset=node.end_col_offset,
+        )
+    else:
+        raise TypeError(f'{node.__class__.__name__} is neither `Import` nor `ImportFrom`')
+
+    return builtin_ast.unparse(builtin_ast.fix_missing_locations(_builtin_ast))

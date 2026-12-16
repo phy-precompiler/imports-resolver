@@ -1,7 +1,6 @@
 """resolve import relationship among modules"""
 
 # imports
-import ast as builtin_ast
 import os
 from pathlib import Path
 from typing import List, Set
@@ -16,6 +15,7 @@ from phy_imports_resolver.types import (
     PackageModuleImportsNode,
     SEARCH_FOR_SUFFIXES,
 )
+from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
 
 
 class ImportResolver:
@@ -74,12 +74,12 @@ class ImportResolver:
         self.resolved_mod.add(mod_file)
 
         for _import_union_ast in mod_file.extract_import_ast():
-            if isinstance(_import_union_ast, builtin_ast.Import):
+            if isinstance(_import_union_ast, Import):
                 mod_file_imports_node.imports += self._resolve_import_ast(
                     _import_union_ast, mod_file
                 )
 
-            elif isinstance(_import_union_ast, builtin_ast.ImportFrom):
+            elif isinstance(_import_union_ast, ImportFrom):
                 mod_file_imports_node.imports += self._resolve_import_from_ast(
                     _import_union_ast, mod_file
                 )
@@ -119,11 +119,11 @@ class ImportResolver:
         raise FileNotFoundError(str(mod_pkg.path / '__init__.*'))
 
     def _resolve_import_ast(
-        self, import_ast: builtin_ast.Import, mod_file: ModuleFile, **kwargs
+        self, import_ast: Import, mod_file: ModuleFile, **kwargs
     ) -> List[ModuleImportsNode]:
         """'import' ','.dotted_as_name+"""
         _ = kwargs
-        _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_ast))
+        _code = unparse(import_ast)
 
         if self.verbose_logging:
             print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
@@ -142,14 +142,14 @@ class ImportResolver:
         return mod_imports_node_list
 
     def _resolve_import_from_ast(
-        self, import_from_ast: builtin_ast.ImportFrom, mod_file: ModuleFile, **kwargs
+        self, import_from_ast: ImportFrom, mod_file: ModuleFile, **kwargs
     ) -> List[ModuleImportsNode]:
         """import_from:
         | 'from' ('.' | '...')* dotted_name 'import' import_from_targets
         | 'from' ('.' | '...')+ 'import' import_from_targets
         """
         _ = kwargs
-        _code = builtin_ast.unparse(builtin_ast.fix_missing_locations(import_from_ast))
+        _code = unparse(import_from_ast)
 
         if self.verbose_logging:
             print(f'Start resolve import statemenet: "{_code}" of "{mod_file.path}".')
