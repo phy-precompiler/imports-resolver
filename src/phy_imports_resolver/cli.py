@@ -1,13 +1,13 @@
 """ cli app by `click` """
 # imports
 from pathlib import Path
-from typing import Literal, Annotated
+from typing import Annotated, Literal
 
 # import optional dependencies
 try:
     import typer
-    from rich.console import Console
     from graphviz import Digraph
+    from rich.console import Console
 
 except ImportError as err:
     raise SystemExit(
@@ -16,8 +16,8 @@ except ImportError as err:
     ) from err
 
 # local imports
-from phy_imports_resolver.types import ModuleImportsNode
 from phy_imports_resolver import ImportResolver
+from phy_imports_resolver.types import ModuleImportsNode
 
 # CLI app
 cli_app = typer.Typer()

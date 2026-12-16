@@ -3,11 +3,11 @@
 
 # imports
 import ast as builtin_ast
+
 import pytest
 
 # local imports
 from phy_imports_resolver._extractor import extract_import_ast_nodes
-
 
 # constants
 from tests._common import SRC_DIR

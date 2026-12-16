@@ -1,11 +1,10 @@
 """ extract import ast node from code """
 # imports
-from pathlib import Path
 import ast as builtin_ast
 import token as builtin_token
 import tokenize as builtin_tokenize
+from pathlib import Path
 from typing import List, Union
-
 
 # TODO: use `phy-core` ast node
 _AstNode = builtin_ast.AST

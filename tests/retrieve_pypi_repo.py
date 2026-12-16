@@ -5,14 +5,14 @@
 import random
 from pathlib import Path
 from typing import List, Optional
-# from pprint import pprint
 
-import requests
 import git
+
+# from pprint import pprint
+import requests
 
 # local imports
 from tests._common import TMP_DIR
-
 
 # constants
 PYPI_STATS_URL = "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"

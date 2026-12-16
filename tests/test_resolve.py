@@ -4,14 +4,13 @@
 # imports
 import os
 import shutil
-from typing import Tuple, List
 from pprint import pprint
+from typing import List, Tuple
 
 import pytest
 
 # local imports
 from phy_imports_resolver.resolver import ImportResolver
-
 from tests._common import SRC_DIR, TEST_OUTPUT_DIR, TMP_DIR
 from tests.retrieve_pypi_repo import clone_repo
 

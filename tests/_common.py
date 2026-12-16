@@ -2,7 +2,6 @@
 # imports
 from pathlib import Path
 
-
 # constants
 TEST_DIR = Path(__file__).resolve().parent
 BASE_DIR = TEST_DIR.parent

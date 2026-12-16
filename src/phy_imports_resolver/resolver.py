@@ -1,19 +1,19 @@
 """ resolve import relationship among modules """
 # imports
-import os
 import ast as builtin_ast
+import os
 from pathlib import Path
 from typing import List, Set
 
 # local imports
 from phy_imports_resolver.types import (
-    SEARCH_FOR_SUFFIXES, 
-    Module, 
-    ModuleFile, 
-    ModulePackage, 
-    ModuleImportsNode, 
-    FileModuleImportsNode, 
-    PackageModuleImportsNode
+    FileModuleImportsNode,
+    Module,
+    ModuleFile,
+    ModuleImportsNode,
+    ModulePackage,
+    PackageModuleImportsNode,
+    SEARCH_FOR_SUFFIXES,
 )
 
 

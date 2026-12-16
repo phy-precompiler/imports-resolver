@@ -1,13 +1,12 @@
 """ types to describe import relationship among modules """
 # imports
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-import xml.etree.ElementTree as ET
-from typing import List, Tuple, Optional
+from typing import List, Optional, Tuple
 
 # local imports
 from phy_imports_resolver._extractor import extract_import_ast_nodes, ImportUnionAst
-
 
 # constants
 

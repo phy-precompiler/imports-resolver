@@ -1,0 +1,42 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+    {
+      "label": "uv build",
+      "type": "shell",
+      "command": "uv",
+      "args": ["build"],
+      "problemMatcher": []
+    },
+    {
+      "label": "uv sync",
+      "type": "shell",
+      "command": "uv",
+      "args": ["sync", "--reinstall-package", "phy-std-base-tokenizer"],
+      "problemMatcher": [],
+      "dependsOn": ["uv build"]
+    },
+    {
+      "label": "Ruff fix",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "ruff", "check", "--fix-only", "--no-unsafe-fixes", "--show-fixes", "."],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ruff format",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "ruff", "format", "."],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": ["Ruff fix"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}
