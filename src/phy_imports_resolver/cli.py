@@ -1,4 +1,5 @@
-""" cli app by `click` """
+"""cli app by `click`"""
+
 # imports
 from pathlib import Path
 from typing import Annotated, Literal
@@ -11,8 +12,8 @@ try:
 
 except ImportError as err:
     raise SystemExit(
-        'The CLI requires extra dependencies. ' +
-        'Please install with `pip install phy-imports-resolver[cli]`.'
+        'The CLI requires extra dependencies. '
+        + 'Please install with `pip install phy-imports-resolver[cli]`.'
     ) from err
 
 # local imports
@@ -25,11 +26,9 @@ console = Console()
 
 
 def _add_children_to_diagram(
-        diagram: Digraph, 
-        node: ModuleImportsNode, 
-        parent_node: ModuleImportsNode = None
-    ) -> None:
-    """ recursively add imported modules to diagram """
+    diagram: Digraph, node: ModuleImportsNode, parent_node: ModuleImportsNode = None
+) -> None:
+    """recursively add imported modules to diagram"""
     diagram.node(str(id(node)), node.name, shape='box')
     if parent_node is not None:
         diagram.edge(str(id(parent_node)), str(id(node)))
@@ -37,8 +36,10 @@ def _add_children_to_diagram(
         _add_children_to_diagram(diagram, _child, node)
 
 
-def _mod_imports_node_to_diagram(mod_imports_node: ModuleImportsNode, output_path: Path, fmt: str = 'png') -> Digraph:
-    """ generate `graphviz` diagram by module imports tree """
+def _mod_imports_node_to_diagram(
+    mod_imports_node: ModuleImportsNode, output_path: Path, fmt: str = 'png'
+) -> Digraph:
+    """generate `graphviz` diagram by module imports tree"""
     diagram = Digraph(comment=mod_imports_node.name, format=fmt)
     diagram.attr('node', shape='box')
     diagram.attr(rankdir='TB')  # layout: from top to bottom
@@ -50,38 +51,38 @@ def _mod_imports_node_to_diagram(mod_imports_node: ModuleImportsNode, output_pat
 
 @cli_app.command()
 def cli_endpoint_main(
-        file: Path = typer.Argument(
-            ...,
-            exists=True,
-            help=(
-                'Path of the entry file; to resolve package, '
-                'use path of the `__init__.py` file of the package'
-            )
+    file: Path = typer.Argument(
+        ...,
+        exists=True,
+        help=(
+            'Path of the entry file; to resolve package, '
+            'use path of the `__init__.py` file of the package'
         ),
-        verbose: bool = typer.Option(
-            False,
-            "--verbose",
-            "-v",
-            help="Print verbose log",
+    ),
+    verbose: bool = typer.Option(
+        False,
+        '--verbose',
+        '-v',
+        help='Print verbose log',
+    ),
+    output_format: Annotated[
+        Literal['xml', 'png', 'svg'],
+        typer.Option(
+            '--format',
+            '-f',
+            help='Specify the output format',
+            case_sensitive=False,
+            rich_help_panel=None,
         ),
-        output_format: Annotated[
-            Literal['xml', 'png', 'svg'], 
-            typer.Option(
-                '--format',
-                '-f',
-                help='Specify the output format',
-                case_sensitive=False,
-                rich_help_panel=None,
-            )
-        ] = 'xml',
-        output: Path = typer.Option(
-            None,
-            "--output",
-            "-o",
-            help="Optional output file path.",
-        ),
-    ):
-    """ Resolve the imports of a python file or module, recursively. """
+    ] = 'xml',
+    output: Path = typer.Option(
+        None,
+        '--output',
+        '-o',
+        help='Optional output file path.',
+    ),
+):
+    """Resolve the imports of a python file or module, recursively."""
     project_dir = Path.cwd().resolve()
     resolver = ImportResolver(project_dir=project_dir, verbose_logging=verbose)
 
@@ -111,5 +112,5 @@ def cli_endpoint_main(
 
 
 def main():
-    """ expose method entry to `pyproject.toml` script spec """
+    """expose method entry to `pyproject.toml` script spec"""
     cli_app()

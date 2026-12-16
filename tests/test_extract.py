@@ -1,4 +1,4 @@
-""" test extract import ast nodes """
+"""test extract import ast nodes"""
 # pylint: disable=missing-function-docstring
 
 # imports

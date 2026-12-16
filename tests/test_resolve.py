@@ -1,4 +1,4 @@
-""" test `phy_imports_resolver/_resolve_import.py` """
+"""test `phy_imports_resolver/_resolve_import.py`"""
 # pylint: disable=missing-function-docstring
 
 # imports
@@ -20,7 +20,7 @@ def test_resolve_file():
     entry_file = SRC_DIR / 'phy_imports_resolver' / 'resolver.py'
     resolver = ImportResolver(project_dir=SRC_DIR)
     result = resolver.start(entry_file)
-    
+
     with open(TEST_OUTPUT_DIR / f'{entry_file.stem}.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))
 
@@ -52,7 +52,7 @@ def test_make_resolve_target():
 
 
 @pytest.mark.skip()
-@pytest.mark.dependency(name="test_make_resolve_target")
+@pytest.mark.dependency(name='test_make_resolve_target')
 def test_resolve_target():
     project_dir = TMP_DIR / 'test_target'
     entire_file = project_dir / 'django' / '__init__.py'
@@ -63,7 +63,7 @@ def test_resolve_target():
 
     except RecursionError:
         print('Resolved mod: ', resolver.resolved_mod)
-    
+
     with open(TEST_OUTPUT_DIR / 'test_target.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))
 
@@ -72,7 +72,7 @@ def test_resolve_target():
 def test_clone_repo():
     clone_repo('pandas', repo_url='https://github.com/pandas-dev/pandas')
     # clone_repo('django', repo_url='https://github.com/django/django')
-    # clone_repo('numpy', repo_url='https://github.com/numpy/numpy')    
+    # clone_repo('numpy', repo_url='https://github.com/numpy/numpy')
 
 
 @pytest.mark.skip()
@@ -87,7 +87,7 @@ def test_resolve_pypi_package_module():
 
     except RecursionError:
         print('Resolved mod: ', resolver.resolved_mod)
-    
+
     with open(TEST_OUTPUT_DIR / f'{lib_name}.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))
 
@@ -104,7 +104,7 @@ def test_resolve_result_coverage():
         for _file_name in _files:
             if _file_name.endswith('.py') and _file_name != '__init__.py':
                 py_file_names.append((_file_name, _root))
-    
+
     print('Total *.py files: ', len(py_file_names))
 
     # test coverage
@@ -114,7 +114,6 @@ def test_resolve_result_coverage():
     missed_file_names = []
     for _py_file_name, _dir in py_file_names:
         if _py_file_name not in xml_str:
-
             if _py_file_name not in missed_file_names:
                 print(f'Not included in resolved tree: {_dir} / {_py_file_name}')
                 missed_file_names.append(_py_file_name)

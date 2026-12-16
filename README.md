@@ -64,8 +64,7 @@ The result `mod_imports_node` is a `ModuleImportsNode` object, which represents 
 
 ```python
 class ModuleImportsNode:
-    def __init__(self, mod, project_dir, imports: List['ModuleImportsNode'], **kwargs):
-      ...
+    def __init__(self, mod, project_dir, imports: List['ModuleImportsNode'], **kwargs): ...
 ```
 
 where attribute `mod` stands for the file or package itself, and list attribute `imports` holds other modules imported to itself.
