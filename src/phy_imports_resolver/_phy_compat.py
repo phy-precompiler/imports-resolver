@@ -216,6 +216,40 @@ class AstNode(ABC):
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
+class mod(AstNode):
+    """mod = Module(stmt* body, type_ignore* type_ignores)
+        | Interactive(stmt* body)
+        | Expression(expr body)
+        | FunctionType(expr* argtypes, expr returns)"""
+
+    class Meta(AstNode.Meta):
+        """meta of `mod`"""
+        namespace = None
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class TypeIgnore(AstNode):
+    """TypeIgnore(int lineno, string tag)"""
+    lineno: int
+    tag: str
+
+    class Meta(AstNode.Meta):
+        """meta of `TypeIgnore`"""
+        base_fields = ('lineno', 'tag')
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class Module(mod):
+    """Module(stmt* body, type_ignore* type_ignores)"""
+    body: List['stmt']
+    type_ignores: List[TypeIgnore]
+
+    class Meta(mod.Meta):
+        """meta of `Module`"""
+        seq_fields = ('body', 'type_ignores')
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class alias(AstNode):
     """alias = ( identifier name, identifier? asname )
         attributes (int lineno, int col_offset, int? end_lineno, int? end_col_offset)"""
