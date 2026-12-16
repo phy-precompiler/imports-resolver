@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 from typing import List, Set
 
+from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
+
 # local imports
 from phy_imports_resolver.types import (
     FileModuleImportsNode,
@@ -15,7 +17,6 @@ from phy_imports_resolver.types import (
     PackageModuleImportsNode,
     SEARCH_FOR_SUFFIXES,
 )
-from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
 
 
 class ImportResolver:

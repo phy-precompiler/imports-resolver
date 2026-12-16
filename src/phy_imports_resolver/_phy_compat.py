@@ -621,7 +621,7 @@ class GeneratedParser:
 
 
 def unparse(node: AstNode) -> str:
-    """ unparse `phy` AST; this is only an compatible version """
+    """unparse `phy` AST; this is only a compatible version"""
     _builtin_ast = None
     if isinstance(node, Import):
         _builtin_ast = builtin_ast.Import(
