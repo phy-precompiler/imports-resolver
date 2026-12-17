@@ -25,9 +25,9 @@ def test_resolve_file():
         _f.write(str(result))
 
 
-# Make file & package to be resolved, mainly partially copy from popular pypi repo
 @pytest.mark.skip()
 def test_make_resolve_target():
+    """make file & package to be resolved, mainly partially copy from popular pypi repo"""
     from_dir = TMP_DIR / 'django'
     target_dir = TMP_DIR / 'test_target'
 
