@@ -191,9 +191,9 @@ class ModuleImportsNode:
 
     def graph_ml(self) -> ET.Element:
         """represent the ast node as GraphML (xml specs for describe graph structure)"""
-        root = ET.Element('graphml', xmlns='http://graphml.graphdrawing.org/xmlns')
-        graph = ET.SubElement(
-            root,
+        doc = ET.Element('graphml', xmlns='http://graphml.graphdrawing.org/xmlns')
+        graph_element = ET.SubElement(
+            doc,
             'graph',
             id=str(self.project_dir),
             edgedefault='directed',
@@ -201,15 +201,15 @@ class ModuleImportsNode:
 
         # use relative path to project directory to simplify the output
         simplified_path = self.path.relative_to(self.project_dir)
-        self_element_id = str(simplified_path)
-        self_element = ET.SubElement(graph, 'node', id=self_element_id)
+        main_node_element_id = str(simplified_path)
+        main_node_element = ET.SubElement(graph_element, 'node', id=main_node_element_id)
 
         # The graphml spec requires tag attributes limited to "id"; other attribute-like
         # data should be cast as children nodes, which allow only tags of `desc`, `data`,
         # `port`, `graph` & `locator`.
         if self.code:
-            data_element = ET.SubElement(self_element, 'data', key='code')
-            data_element.text = self.code
+            main_node_data_element = ET.SubElement(main_node_element, 'data', key='code')
+            main_node_data_element.text = self.code
 
         # Most graph util libraries like `networkx` DOES NOT support nested graph nodes,
         # so with further graph analysis token into consideration, nodes should be
@@ -217,23 +217,33 @@ class ModuleImportsNode:
         if self.imports:
             for import_node in self.imports:
                 # get subgraph
-                import_root = import_node.graph_ml()
-                import_graph_elements = import_root.findall('{*}graph/{*}node')
-                import_graph_edges = import_root.findall('{*}graph/{*}edge')
+                imported_doc = import_node.graph_ml()
+                imported_node_elements = imported_doc.findall('{*}graph/{*}node')
+                imported_main_node_element = imported_node_elements[0]
+                imported_edge_elements = imported_doc.findall('{*}graph/{*}edge')
 
                 # create edge
-                ET.SubElement(
-                    graph,
+                main_node_edge_element = ET.SubElement(
+                    graph_element,
                     'edge',
-                    source=self_element_id,
-                    target=import_graph_elements[0].get('id'),
+                    source=main_node_element_id,
+                    target=imported_main_node_element.get('id'),
                 )
 
-                # flatten children nodes & edges
-                graph.extend(import_graph_elements)
-                graph.extend(import_graph_edges)
+                # place code of import node to edge
+                code_data = imported_main_node_element.find("{*}data[@key='code']")
 
-        return root
+                # REMINDER: DO NOT rely on `code_data` boolean test; element without
+                # children will be regarded as False
+                if code_data is not None:
+                    main_node_edge_element.append(code_data)
+                    imported_main_node_element.remove(code_data)
+
+                # flatten children nodes & edges
+                graph_element.extend(imported_node_elements)
+                graph_element.extend(imported_edge_elements)
+
+        return doc
 
     def repr_element(self) -> ET.Element:
         """represent the ast node as xml-like node"""
