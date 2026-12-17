@@ -189,6 +189,52 @@ class ModuleImportsNode:
         """getter of `path`"""
         return self.mod.path
 
+    def graph_ml(self) -> ET.Element:
+        """ represent the ast node as GraphML (xml specs for describe graph structure) """
+        root = ET.Element("graphml", xmlns='http://graphml.graphdrawing.org/xmlns')
+        graph = ET.SubElement(
+            root, 
+            "graph",
+            id=str(self.project_dir),
+            edgedefault="directed",
+        )
+ 
+        # use relative path to project directory to simplify the output
+        simplified_path = self.path.relative_to(self.project_dir)
+        self_element_id = str(simplified_path)
+        self_element = ET.SubElement(graph, "node", id=self_element_id)
+
+        # The graphml spec requires tag attributes limited to "id"; other attribute-like 
+        # data should be cast as children nodes, which allow only tags of `desc`, `data`, 
+        # `port`, `graph` & `locator`.
+        if self.code:
+            data_element = ET.SubElement(self_element, "data", key="code")
+            data_element.text = self.code
+
+        # Most graph util libraries like `networkx` DOES NOT support nested graph nodes, 
+        # so with further graph analysis token into consideration, nodes should be 
+        # flattened, not nested.
+        if self.imports:
+            for import_node in self.imports:
+                # get subgraph
+                import_root = import_node.graph_ml()
+                import_graph_elements = import_root.findall("{*}graph/{*}node")
+                import_graph_edges = import_root.findall("{*}graph/{*}edge")
+
+                # create edge
+                ET.SubElement(
+                    graph, 
+                    "edge", 
+                    source=self_element_id,
+                    target=import_graph_elements[0].get('id'),
+                )
+
+                # flatten children nodes & edges
+                graph.extend(import_graph_elements)
+                graph.extend(import_graph_edges)
+
+        return root
+
     def repr_element(self) -> ET.Element:
         """represent the ast node as xml-like node"""
         # use relative path to project directory to simplify the output
