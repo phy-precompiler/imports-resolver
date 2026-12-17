@@ -189,7 +189,11 @@ class ModuleImportsNode:
         """getter of `path`"""
         return self.mod.path
 
-    def _graph_ml(self, node_type: str | None = None) -> ET.Element:
+    def _graph_ml(
+            self, 
+            node_type: str | None = None, 
+            ignore_pruned: bool = True,
+        ) -> ET.Element:
         """represent the ast node as GraphML (xml specs for describe graph structure)"""
         doc = ET.Element('graphml', xmlns='http://graphml.graphdrawing.org/xmlns')
         graph_element = ET.SubElement(
@@ -200,17 +204,27 @@ class ModuleImportsNode:
         )
 
         # declare extra data keys: "type" & "code"
-        ET.SubElement(doc, 'key', id='type', attrib={
-            'for': 'node',
-            'attr.name': 'type',
-            'attr.type': 'string',
-        })
+        ET.SubElement(
+            doc,
+            'key',
+            id='type',
+            attrib={
+                'for': 'node',
+                'attr.name': 'type',
+                'attr.type': 'string',
+            },
+        )
 
-        ET.SubElement(doc, 'key', id='code', attrib={
-            'for': 'all',
-            'attr.name': 'code',
-            'attr.type': 'string',
-        })
+        ET.SubElement(
+            doc,
+            'key',
+            id='code',
+            attrib={
+                'for': 'all',
+                'attr.name': 'code',
+                'attr.type': 'string',
+            },
+        )
 
         # use relative path to project directory to simplify the output
         simplified_path = self.path.relative_to(self.project_dir)
@@ -232,9 +246,27 @@ class ModuleImportsNode:
         # so with further graph analysis token into consideration, nodes should be
         # flattened, not nested.
         if self.imports:
-            for import_node in self.imports:
+            for _import_node in self.imports:
+                # pruned edge
+                if isinstance(_import_node, PrunedImportsNode):
+                    if ignore_pruned:
+                        continue
+
+                    pruned_node_edge_element = ET.SubElement(
+                        graph_element,
+                        'edge',
+                        source=main_node_element_id,
+                        target=str(_import_node.path.relative_to(_import_node.project_dir)),
+                    )
+
+                    if _import_node.code:
+                        _node_data_element = ET.SubElement(pruned_node_edge_element, 'data', key='code')
+                        _node_data_element.text = _import_node.code
+
+                    continue
+
                 # get subgraph
-                imported_doc = import_node.graph_ml()
+                imported_doc = _import_node.graph_ml()
                 imported_node_elements = imported_doc.findall('{*}graph/{*}node')
                 imported_main_node_element = imported_node_elements[0]
                 imported_edge_elements = imported_doc.findall('{*}graph/{*}edge')
@@ -262,9 +294,9 @@ class ModuleImportsNode:
 
         return doc
 
-    def graph_ml(self) -> ET.Element:
+    def graph_ml(self, ignore_pruned: bool = True) -> ET.Element:
         """specify `node_type` as "module" """
-        return self._graph_ml(node_type='module')
+        return self._graph_ml(node_type='module', ignore_pruned=ignore_pruned)
 
     def repr_element(self) -> ET.Element:
         """represent the ast node as xml-like node"""
@@ -285,9 +317,9 @@ class FileModuleImportsNode(ModuleImportsNode):
 
     mod: ModuleFile
 
-    def graph_ml(self) -> ET.Element:
+    def graph_ml(self, ignore_pruned: bool = True) -> ET.Element:
         """specify `node_type` as "file" """
-        return self._graph_ml(node_type='file')
+        return self._graph_ml(node_type='file', ignore_pruned=ignore_pruned)
 
 
 class PackageModuleImportsNode(ModuleImportsNode):
@@ -295,6 +327,22 @@ class PackageModuleImportsNode(ModuleImportsNode):
 
     mod: ModulePackage
 
-    def graph_ml(self) -> ET.Element:
+    def graph_ml(self, ignore_pruned: bool = True) -> ET.Element:
         """specify `node_type` as "package" """
-        return self._graph_ml(node_type='package')
+        return self._graph_ml(node_type='package', ignore_pruned=ignore_pruned)
+
+
+class PrunedImportsNode(ModuleImportsNode):
+    """Module that refers to another; it is used to avoid resolving nodes that
+    have already resolved, as well as circular imports.
+    """
+
+    def __init__(self, mod: Module, project_dir: Path, **kwargs):
+        """constructor"""
+        # pass imports as empty to avoid resolving
+        super().__init__(mod, project_dir, imports=[], **kwargs)
+
+    def graph_ml(self, ignore_pruned: bool = True) -> ET.Element:
+        """ DO NOT call this method for pruned import """
+        _ = ignore_pruned
+        raise NotImplementedError

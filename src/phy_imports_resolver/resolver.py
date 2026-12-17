@@ -16,6 +16,7 @@ from phy_imports_resolver.types import (
     ModuleImportsNode,
     ModulePackage,
     PackageModuleImportsNode,
+    PrunedImportsNode,
 )
 
 
@@ -73,7 +74,9 @@ class ImportResolver:
     def _resolve_mod_file(self, mod_file: ModuleFile, **kwargs) -> FileModuleImportsNode | None:
         """resolve imports of specified module of file"""
         if mod_file in self.resolved_mods:
-            return None
+            return PrunedImportsNode(
+                mod=mod_file, project_dir=self.project_dir, code=kwargs.get('code')
+            )
 
         # create node with imports un-resolved
         mod_file_imports_node = FileModuleImportsNode(
@@ -106,12 +109,16 @@ class ImportResolver:
         package, it is the submodule that should not be resolved instead of the super package.
         """
         if mod_pkg in self.resolved_mods:
-            return None
+            return PrunedImportsNode(
+                mod=mod_pkg, project_dir=self.project_dir, code=kwargs.get('code')
+            )
 
         if init_mod_file := mod_pkg.get_dunder_init_mod_file(self.search_for_suffixes):
             # use package name as its dunder init file module name
             if init_mod_file in self.resolved_mods:
-                return None
+                return PrunedImportsNode(
+                    mod=init_mod_file, project_dir=self.project_dir, code=kwargs.get('code')
+                )
 
             mod_pkg_imports_node = PackageModuleImportsNode(
                 mod=mod_pkg, project_dir=self.project_dir, code=kwargs.get('code')

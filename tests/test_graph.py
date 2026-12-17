@@ -26,22 +26,27 @@ def test_print_graphml():
 
 @pytest.mark.skip()
 def test_draw_graphviz():
-    """ draw graph with graphviz """
-    lib_name = 'numpy'
+    """draw graph with graphviz"""
+    lib_name = 'phy_imports_resolver'
     project_dir = TMP_DIR / lib_name
     entire_file = project_dir / lib_name / '__init__.py'
     resolver = ImportResolver(project_dir=project_dir, search_for_suffixes=('.py',))
 
     try:
         result = resolver.start(entire_file)
-        nx_graph = nx.parse_graphml(str(result))
+        graph_ml = result.graph_ml(ignore_pruned=True)
+        ET.indent(graph_ml, space=' ' * 2, level=0)
+
+        nx_graph = nx.parse_graphml(
+            ET.tostring(graph_ml, encoding='unicode', method='xml')
+        )
 
     except RecursionError:
         print('Resolved mod: ', resolver.resolved_mods)
 
     # export as svg with graphviz
     dot = nx.nx_pydot.to_pydot(nx_graph)
-    dot.set_rankdir("LR")
-    dot.set_node_defaults(shape="box", style="rounded")
+    dot.set_rankdir('LR')
+    dot.set_node_defaults(shape='box', style='rounded')
 
     dot.write_svg(TEST_OUTPUT_DIR / f'{lib_name}.svg')
