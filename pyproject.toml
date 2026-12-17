@@ -32,14 +32,15 @@ build-backend = "uv_build"
 [dependency-groups]
 dev=[
     "gitpython>=3.1.44",
-    "graphviz>=0.21",
+    "httpx>=0.29.0",
     "mypy>=1.18.2",
+    "networkx>=3.4.2",
     "pydoc-markdown>=4.8.2",
+    "pydot>=4.0.1",
     "pylint>=4.0.2",
     "pytest-dependency>=0.6.0",
     "pytest>=8.3.5",
     "requests>=2.32.3",
     "ruff>=0.17.7",
     "tox>=4.32.0",
-    "typer>=0.20.0",
 ]

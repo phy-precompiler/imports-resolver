@@ -4,11 +4,12 @@
 # imports
 import xml.etree.ElementTree as ET
 
+import networkx as nx
 import pytest
 
 # local imports
 from phy_imports_resolver.resolver import ImportResolver
-from tests._common import SRC_DIR, TEST_OUTPUT_DIR
+from tests._common import SRC_DIR, TEST_OUTPUT_DIR, TMP_DIR
 
 
 @pytest.mark.skip()
@@ -21,3 +22,23 @@ def test_print_graphml():
         graph_ml = result.graph_ml()
         ET.indent(graph_ml, space=' ' * 2, level=0)
         _f.write(ET.tostring(graph_ml, encoding='unicode', method='xml'))
+
+
+@pytest.mark.skip()
+def test_draw_graphviz():
+    """ draw graph with graphviz """
+    lib_name = 'numpy'
+    project_dir = TMP_DIR / lib_name
+    entire_file = project_dir / lib_name / '__init__.py'
+    resolver = ImportResolver(project_dir=project_dir, search_for_suffixes=('.py',))
+
+    try:
+        result = resolver.start(entire_file)
+        nx_graph = nx.parse_graphml(str(result))
+
+    except RecursionError:
+        print('Resolved mod: ', resolver.resolved_mod)
+
+    # export as svg with graphviz
+    dot = nx.nx_pydot.to_pydot(nx_graph)
+    dot.write_svg(TEST_OUTPUT_DIR / f'{lib_name}.svg')

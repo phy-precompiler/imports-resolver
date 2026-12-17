@@ -9,7 +9,7 @@ from typing import List, Optional
 import git
 
 # from pprint import pprint
-import requests
+import httpx
 
 # local imports
 from tests._common import TMP_DIR
@@ -22,7 +22,7 @@ REPO_DIR = TMP_DIR
 def get_repo_url(package_name: str) -> Optional[None]:
     """retrieve git repository url of pypi package"""
     package_url = f'https://pypi.org/pypi/{package_name}/json'
-    pypi_api_data = requests.get(package_url, timeout=600).json().get('info', {})
+    pypi_api_data = httpx.get(package_url, timeout=600).json().get('info', {})
 
     return pypi_api_data.get('project_urls', {}).get('Source', None) or pypi_api_data.get(
         'home_page', None
@@ -34,7 +34,7 @@ def retrieve_top_pypi_packages(sample_n: int = 16, n: int = None) -> List[str]:
     # get top n package name
     n = n or sample_n
 
-    pypi_stats_data = requests.get(PYPI_STATS_URL, timeout=600).json()
+    pypi_stats_data = httpx.get(PYPI_STATS_URL, timeout=600).json()
     top_n_data = pypi_stats_data['rows'][0:n]
     return random.sample([row['project'] for row in top_n_data], sample_n)
 

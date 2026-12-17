@@ -199,6 +199,19 @@ class ModuleImportsNode:
             edgedefault='directed',
         )
 
+        # declare extra data keys: "type" & "code"
+        ET.SubElement(doc, 'key', id='type', attrib={
+            'for': 'node',
+            'attr.name': 'type',
+            'attr.type': 'string',
+        })
+
+        ET.SubElement(doc, 'key', id='code', attrib={
+            'for': 'all',
+            'attr.name': 'code',
+            'attr.type': 'string',
+        })
+
         # use relative path to project directory to simplify the output
         simplified_path = self.path.relative_to(self.project_dir)
         main_node_element_id = str(simplified_path)
