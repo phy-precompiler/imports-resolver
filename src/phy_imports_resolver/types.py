@@ -189,7 +189,7 @@ class ModuleImportsNode:
         """getter of `path`"""
         return self.mod.path
 
-    def graph_ml(self) -> ET.Element:
+    def _graph_ml(self, node_type: str | None = None) -> ET.Element:
         """represent the ast node as GraphML (xml specs for describe graph structure)"""
         doc = ET.Element('graphml', xmlns='http://graphml.graphdrawing.org/xmlns')
         graph_element = ET.SubElement(
@@ -207,6 +207,10 @@ class ModuleImportsNode:
         # The graphml spec requires tag attributes limited to "id"; other attribute-like
         # data should be cast as children nodes, which allow only tags of `desc`, `data`,
         # `port`, `graph` & `locator`.
+        if node_type:
+            main_node_type_element = ET.SubElement(main_node_element, 'data', key='type')
+            main_node_type_element.text = node_type
+
         if self.code:
             main_node_data_element = ET.SubElement(main_node_element, 'data', key='code')
             main_node_data_element.text = self.code
@@ -245,22 +249,13 @@ class ModuleImportsNode:
 
         return doc
 
+    def graph_ml(self) -> ET.Element:
+        """specify `node_type` as "module" """
+        return self._graph_ml(node_type='module')
+
     def repr_element(self) -> ET.Element:
         """represent the ast node as xml-like node"""
-        # use relative path to project directory to simplify the output
-        simplified_path = self.path.relative_to(self.project_dir)
-        root = ET.Element('module', name=self.name, path=str(simplified_path))
-
-        if self.code:
-            root.set('code', self.code)
-
-        if self.imports:
-            imports_et = ET.Element('imports')
-            for import_node in self.imports:
-                imports_et.append(import_node.repr_element())
-            root.append(imports_et)
-
-        return root
+        return self.graph_ml()
 
     def __repr__(self) -> str:
         """print element tree with indent xml-like format"""
@@ -277,10 +272,9 @@ class FileModuleImportsNode(ModuleImportsNode):
 
     mod: ModuleFile
 
-    def repr_element(self) -> ET.Element:
-        root = super().repr_element()
-        root.tag = 'file'
-        return root
+    def graph_ml(self) -> ET.Element:
+        """specify `node_type` as "file" """
+        return self._graph_ml(node_type='file')
 
 
 class PackageModuleImportsNode(ModuleImportsNode):
@@ -288,7 +282,6 @@ class PackageModuleImportsNode(ModuleImportsNode):
 
     mod: ModulePackage
 
-    def repr_element(self) -> ET.Element:
-        root = super().repr_element()
-        root.tag = 'package'
-        return root
+    def graph_ml(self) -> ET.Element:
+        """specify `node_type` as "package" """
+        return self._graph_ml(node_type='package')
