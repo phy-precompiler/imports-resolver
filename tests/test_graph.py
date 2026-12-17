@@ -37,7 +37,7 @@ def test_draw_graphviz():
         nx_graph = nx.parse_graphml(str(result))
 
     except RecursionError:
-        print('Resolved mod: ', resolver.resolved_mod)
+        print('Resolved mod: ', resolver.resolved_mods)
 
     # export as svg with graphviz
     dot = nx.nx_pydot.to_pydot(nx_graph)

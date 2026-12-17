@@ -62,7 +62,7 @@ def test_resolve_target():
         result = resolver.start(entire_file)
 
     except RecursionError:
-        print('Resolved mod: ', resolver.resolved_mod)
+        print('Resolved mod: ', resolver.resolved_mods)
 
     with open(TEST_OUTPUT_DIR / 'test_target.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))
@@ -86,7 +86,7 @@ def test_resolve_pypi_package_module():
         result = resolver.start(entire_file)
 
     except RecursionError:
-        print('Resolved mod: ', resolver.resolved_mod)
+        print('Resolved mod: ', resolver.resolved_mods)
 
     with open(TEST_OUTPUT_DIR / f'{lib_name}.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))

@@ -24,7 +24,7 @@ class ImportResolver:
 
     # instance attributes
     project_dir: Path
-    resolved_mod: Set[Module]  # avoid circular imports
+    resolved_mods: Set[Module]  # avoid circular imports
 
     search_for_suffixes: Tuple[str, ...]
     verbose_logging: bool
@@ -48,7 +48,7 @@ class ImportResolver:
             raise FileNotFoundError(str(project_dir))
 
         self.project_dir = project_dir
-        self.resolved_mod = set()
+        self.resolved_mods = set()
 
         self.search_for_suffixes = search_for_suffixes
         self.verbose_logging = verbose_logging
@@ -56,7 +56,7 @@ class ImportResolver:
     def start(self, entry_file: Path) -> FileModuleImportsNode | None:
         """entry file to start resolving"""
         # clear resolved
-        self.resolved_mod = set()
+        self.resolved_mods = set()
 
         # name of entry module
         entry_file = entry_file.resolve()
@@ -72,14 +72,14 @@ class ImportResolver:
 
     def _resolve_mod_file(self, mod_file: ModuleFile, **kwargs) -> FileModuleImportsNode | None:
         """resolve imports of specified module of file"""
-        if mod_file in self.resolved_mod:
+        if mod_file in self.resolved_mods:
             return None
 
         # create node with imports un-resolved
         mod_file_imports_node = FileModuleImportsNode(
             mod=mod_file, project_dir=self.project_dir, code=kwargs.get('code')
         )
-        self.resolved_mod.add(mod_file)
+        self.resolved_mods.add(mod_file)
 
         for _import_union_ast in mod_file.extract_import_ast():
             if isinstance(_import_union_ast, Import):
@@ -105,18 +105,18 @@ class ImportResolver:
         The imports of package module is considered as those of its dunder init file. If the package is native namespace
         package, it is the submodule that should not be resolved instead of the super package.
         """
-        if mod_pkg in self.resolved_mod:
+        if mod_pkg in self.resolved_mods:
             return None
 
         if init_mod_file := mod_pkg.get_dunder_init_mod_file(self.search_for_suffixes):
             # use package name as its dunder init file module name
-            if init_mod_file in self.resolved_mod:
+            if init_mod_file in self.resolved_mods:
                 return None
 
             mod_pkg_imports_node = PackageModuleImportsNode(
                 mod=mod_pkg, project_dir=self.project_dir, code=kwargs.get('code')
             )
-            self.resolved_mod.add(mod_pkg_imports_node)  # type: ignore[arg-type]
+            self.resolved_mods.add(mod_pkg_imports_node)  # type: ignore[arg-type]
 
             init_mod_file_imports_node = self._resolve_mod_file(
                 init_mod_file, code=kwargs.get('code')
