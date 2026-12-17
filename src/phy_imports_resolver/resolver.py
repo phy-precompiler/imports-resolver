@@ -9,13 +9,13 @@ from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
 
 # local imports
 from phy_imports_resolver.types import (
+    DEFAULT_SEARCH_FOR_SUFFIXES,
     FileModuleImportsNode,
     Module,
     ModuleFile,
     ModuleImportsNode,
     ModulePackage,
     PackageModuleImportsNode,
-    DEFAULT_SEARCH_FOR_SUFFIXES,
 )
 
 
@@ -30,11 +30,11 @@ class ImportResolver:
     verbose_logging: bool
 
     def __init__(
-            self, 
-            project_dir: Path = None, 
-            verbose_logging: bool = False,
-            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
-        ):
+        self,
+        project_dir: Path = None,
+        verbose_logging: bool = False,
+        search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+    ):
         """Init resolver with project directory.
 
         Project is the directory that look for python modules, it is usually the current work directory.
@@ -200,7 +200,9 @@ class ImportResolver:
                     continue
 
                 # submodule
-                if submod_file := mod_pkg.get_submod_file(import_sub_name, self.search_for_suffixes):
+                if submod_file := mod_pkg.get_submod_file(
+                    import_sub_name, self.search_for_suffixes
+                ):
                     if mod_imports_node := self._resolve_mod_file(submod_file, code=_code):  # type: ignore[assignment]
                         mod_imports_node_list.append(mod_imports_node)
 

@@ -74,10 +74,10 @@ class ModulePackage(Module):
     """
 
     def get_submod(
-            self, 
-            submod_name: str,
-            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
-        ) -> Optional[Module]:
+        self,
+        submod_name: str,
+        search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+    ) -> Optional[Module]:
         """find submodule of the package"""
         if submod_file := self.get_submod_file(submod_name, search_for_suffixes):
             return submod_file
@@ -86,10 +86,10 @@ class ModulePackage(Module):
         return None
 
     def get_submod_file(
-            self, 
-            submod_name: str,
-            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
-        ) -> Optional[ModuleFile]:
+        self,
+        submod_name: str,
+        search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+    ) -> Optional[ModuleFile]:
         """find file submodule of the package"""
         for _suffix in search_for_suffixes:
             submod_path = self.path / (submod_name + _suffix)
@@ -103,9 +103,9 @@ class ModulePackage(Module):
         return ModulePackage.create_or_null(name=submod_name, path=submod_path)
 
     def get_dunder_init_mod_file(
-            self,
-            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
-        ) -> Optional[ModuleFile]:
+        self,
+        search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+    ) -> Optional[ModuleFile]:
         """`__init__.*` file of the package"""
         for _suffix in search_for_suffixes:
             dunder_init_path = self.path / ('__init__' + _suffix)
@@ -120,9 +120,9 @@ class ModulePackage(Module):
 
     @property
     def is_native_namespace(
-            self,
-            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
-        ) -> bool:
+        self,
+        search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+    ) -> bool:
         """dunder init file may not exists when self is `native namespace package`"""
         return self.get_dunder_init_mod_file(search_for_suffixes) is None
 
@@ -190,41 +190,41 @@ class ModuleImportsNode:
         return self.mod.path
 
     def graph_ml(self) -> ET.Element:
-        """ represent the ast node as GraphML (xml specs for describe graph structure) """
-        root = ET.Element("graphml", xmlns='http://graphml.graphdrawing.org/xmlns')
+        """represent the ast node as GraphML (xml specs for describe graph structure)"""
+        root = ET.Element('graphml', xmlns='http://graphml.graphdrawing.org/xmlns')
         graph = ET.SubElement(
-            root, 
-            "graph",
+            root,
+            'graph',
             id=str(self.project_dir),
-            edgedefault="directed",
+            edgedefault='directed',
         )
- 
+
         # use relative path to project directory to simplify the output
         simplified_path = self.path.relative_to(self.project_dir)
         self_element_id = str(simplified_path)
-        self_element = ET.SubElement(graph, "node", id=self_element_id)
+        self_element = ET.SubElement(graph, 'node', id=self_element_id)
 
-        # The graphml spec requires tag attributes limited to "id"; other attribute-like 
-        # data should be cast as children nodes, which allow only tags of `desc`, `data`, 
+        # The graphml spec requires tag attributes limited to "id"; other attribute-like
+        # data should be cast as children nodes, which allow only tags of `desc`, `data`,
         # `port`, `graph` & `locator`.
         if self.code:
-            data_element = ET.SubElement(self_element, "data", key="code")
+            data_element = ET.SubElement(self_element, 'data', key='code')
             data_element.text = self.code
 
-        # Most graph util libraries like `networkx` DOES NOT support nested graph nodes, 
-        # so with further graph analysis token into consideration, nodes should be 
+        # Most graph util libraries like `networkx` DOES NOT support nested graph nodes,
+        # so with further graph analysis token into consideration, nodes should be
         # flattened, not nested.
         if self.imports:
             for import_node in self.imports:
                 # get subgraph
                 import_root = import_node.graph_ml()
-                import_graph_elements = import_root.findall("{*}graph/{*}node")
-                import_graph_edges = import_root.findall("{*}graph/{*}edge")
+                import_graph_elements = import_root.findall('{*}graph/{*}node')
+                import_graph_edges = import_root.findall('{*}graph/{*}edge')
 
                 # create edge
                 ET.SubElement(
-                    graph, 
-                    "edge", 
+                    graph,
+                    'edge',
                     source=self_element_id,
                     target=import_graph_elements[0].get('id'),
                 )
