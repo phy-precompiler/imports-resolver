@@ -41,4 +41,7 @@ def test_draw_graphviz():
 
     # export as svg with graphviz
     dot = nx.nx_pydot.to_pydot(nx_graph)
+    dot.set_rankdir("LR")
+    dot.set_node_defaults(shape="box", style="rounded")
+
     dot.write_svg(TEST_OUTPUT_DIR / f'{lib_name}.svg')
