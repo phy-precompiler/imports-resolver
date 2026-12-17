@@ -12,7 +12,7 @@ from phy_imports_resolver._extractor import extract_import_ast_nodes, ImportUnio
 # constants
 
 # Search for python code file with these file suffixes by module name.
-SEARCH_FOR_SUFFIXES: Tuple[str, ...] = ('.py', '.pyi')
+DEFAULT_SEARCH_FOR_SUFFIXES: Tuple[str, ...] = ('.py', '.pyi')
 
 
 @dataclass
@@ -73,17 +73,25 @@ class ModulePackage(Module):
     namesapce packages cannot coexists in same project folder.
     """
 
-    def get_submod(self, submod_name: str) -> Optional[Module]:
+    def get_submod(
+            self, 
+            submod_name: str,
+            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+        ) -> Optional[Module]:
         """find submodule of the package"""
-        if submod_file := self.get_submod_file(submod_name):
+        if submod_file := self.get_submod_file(submod_name, search_for_suffixes):
             return submod_file
         if submod_pkg := self.get_submod_pkg(submod_name):
             return submod_pkg
         return None
 
-    def get_submod_file(self, submod_name: str) -> Optional[ModuleFile]:
+    def get_submod_file(
+            self, 
+            submod_name: str,
+            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+        ) -> Optional[ModuleFile]:
         """find file submodule of the package"""
-        for _suffix in SEARCH_FOR_SUFFIXES:
+        for _suffix in search_for_suffixes:
             submod_path = self.path / (submod_name + _suffix)
             if submod_file := ModuleFile.create_or_null(name=submod_name, path=submod_path):
                 return submod_file
@@ -94,10 +102,12 @@ class ModulePackage(Module):
         submod_path = self.path / submod_name
         return ModulePackage.create_or_null(name=submod_name, path=submod_path)
 
-    @property
-    def dunder_init_mod_file(self) -> Optional[ModuleFile]:
+    def get_dunder_init_mod_file(
+            self,
+            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+        ) -> Optional[ModuleFile]:
         """`__init__.*` file of the package"""
-        for _suffix in SEARCH_FOR_SUFFIXES:
+        for _suffix in search_for_suffixes:
             dunder_init_path = self.path / ('__init__' + _suffix)
             # use package name as mod file name
             if dunder_init_file := ModuleFile.create_or_null(
@@ -109,9 +119,12 @@ class ModulePackage(Module):
         return None
 
     @property
-    def is_native_namespace(self) -> bool:
+    def is_native_namespace(
+            self,
+            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+        ) -> bool:
         """dunder init file may not exists when self is `native namespace package`"""
-        return self.dunder_init_mod_file is None
+        return self.get_dunder_init_mod_file(search_for_suffixes) is None
 
     @classmethod
     def create_or_null(cls, name: str, path: Path) -> Optional['ModulePackage']:

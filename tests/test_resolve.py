@@ -77,10 +77,10 @@ def test_clone_repo():
 
 @pytest.mark.skip()
 def test_resolve_pypi_package_module():
-    lib_name = 'pandas'
+    lib_name = 'numpy'
     project_dir = TMP_DIR / lib_name
     entire_file = project_dir / lib_name / '__init__.py'
-    resolver = ImportResolver(project_dir=project_dir)
+    resolver = ImportResolver(project_dir=project_dir, search_for_suffixes=('.py', ))
 
     try:
         result = resolver.start(entire_file)

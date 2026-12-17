@@ -3,7 +3,7 @@
 # imports
 import os
 from pathlib import Path
-from typing import List, Set
+from typing import List, Set, Tuple
 
 from phy_imports_resolver._phy_compat import Import, ImportFrom, unparse
 
@@ -15,7 +15,7 @@ from phy_imports_resolver.types import (
     ModuleImportsNode,
     ModulePackage,
     PackageModuleImportsNode,
-    SEARCH_FOR_SUFFIXES,
+    DEFAULT_SEARCH_FOR_SUFFIXES,
 )
 
 
@@ -26,9 +26,15 @@ class ImportResolver:
     project_dir: Path
     resolved_mod: Set[Module]  # avoid circular imports
 
+    search_for_suffixes: Tuple[str, ...]
     verbose_logging: bool
 
-    def __init__(self, project_dir: Path = None, verbose_logging: bool = False):
+    def __init__(
+            self, 
+            project_dir: Path = None, 
+            verbose_logging: bool = False,
+            search_for_suffixes: Tuple[str, ...] = DEFAULT_SEARCH_FOR_SUFFIXES,
+        ):
         """Init resolver with project directory.
 
         Project is the directory that look for python modules, it is usually the current work directory.
@@ -44,6 +50,7 @@ class ImportResolver:
         self.project_dir = project_dir
         self.resolved_mod = set()
 
+        self.search_for_suffixes = search_for_suffixes
         self.verbose_logging = verbose_logging
 
     def start(self, entry_file: Path) -> FileModuleImportsNode | None:
@@ -101,7 +108,7 @@ class ImportResolver:
         if mod_pkg in self.resolved_mod:
             return None
 
-        if init_mod_file := mod_pkg.dunder_init_mod_file:
+        if init_mod_file := mod_pkg.get_dunder_init_mod_file(self.search_for_suffixes):
             # use package name as its dunder init file module name
             if init_mod_file in self.resolved_mod:
                 return None
@@ -180,7 +187,7 @@ class ImportResolver:
 
         if mod_pkg := ModulePackage.create_or_null(name=import_name, path=abs_import_path):
             # if `__init__.*` exists, firstly resolve the `__init__.*` file
-            if mod_pkg.dunder_init_mod_file:
+            if mod_pkg.get_dunder_init_mod_file(self.search_for_suffixes):
                 if mod_imports_node := self._resolve_mod_pkg(mod_pkg, code=_code):
                     mod_imports_node_list.append(mod_imports_node)
 
@@ -193,7 +200,7 @@ class ImportResolver:
                     continue
 
                 # submodule
-                if submod_file := mod_pkg.get_submod_file(import_sub_name):
+                if submod_file := mod_pkg.get_submod_file(import_sub_name, self.search_for_suffixes):
                     if mod_imports_node := self._resolve_mod_file(submod_file, code=_code):  # type: ignore[assignment]
                         mod_imports_node_list.append(mod_imports_node)
 
@@ -202,7 +209,7 @@ class ImportResolver:
                         mod_imports_node_list.append(mod_imports_node)
 
         # from module is file
-        for _suffix in SEARCH_FOR_SUFFIXES:
+        for _suffix in self.search_for_suffixes:
             abs_import_path = abs_import_path.with_suffix(_suffix).resolve()
             if mod_file := ModuleFile.create_or_null(name=import_name, path=abs_import_path):  # type: ignore[assignment]
                 if mod_imports_node := self._resolve_mod_file(mod_file, code=_code):  # type: ignore[assignment]
@@ -229,7 +236,7 @@ class ImportResolver:
             return self._resolve_mod_pkg(mod_pkg, code=kwargs.get('code'))
 
         # imported is file
-        for _suffix in SEARCH_FOR_SUFFIXES:
+        for _suffix in self.search_for_suffixes:
             abs_import_path = abs_import_path.with_suffix(_suffix).resolve()
             if mod_file := ModuleFile.create_or_null(name=import_name, path=abs_import_path):
                 return self._resolve_mod_file(mod_file, code=kwargs.get('code'))
