@@ -79,17 +79,35 @@ def test_clone_repo():
 def test_resolve_pypi_package_module():
     lib_name = 'django'
     project_dir = TMP_DIR / lib_name
-    entire_file = project_dir / lib_name / '__init__.py'
+    entry_file = project_dir / lib_name / '__init__.py'
     resolver = ImportResolver(project_dir=project_dir, search_for_suffixes=('.py',))
 
     try:
-        result = resolver.start(entire_file)
+        result = resolver.start(entry_file)
 
     except RecursionError:
         print('Resolved mod: ', resolver.resolved_mods)
 
     with open(TEST_OUTPUT_DIR / f'{lib_name}.xml', 'w+', encoding='utf8') as _f:
         _f.write(str(result))
+
+
+@pytest.mark.skip()
+def test_iterate_module():
+    # module iterator DOES NOT provide safeguards against infinite recursion
+    lib_name = 'django'
+    project_dir = TMP_DIR / lib_name
+    entry_file = project_dir / lib_name / '__init__.py'
+    resolver = ImportResolver(project_dir=project_dir, search_for_suffixes=('.py',))
+
+    try:
+        result = resolver.start(entry_file)
+
+    except RecursionError:
+        print('Resolved mod: ', resolver.resolved_mods)
+
+    for _mod in result:
+        print(_mod.path)
 
 
 @pytest.mark.skip()

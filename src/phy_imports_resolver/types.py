@@ -4,7 +4,7 @@
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Iterator
 
 # local imports
 from phy_imports_resolver._extractor import extract_import_ast_nodes, ImportUnionAst
@@ -188,6 +188,14 @@ class ModuleImportsNode:
     def path(self) -> Path:
         """getter of `path`"""
         return self.mod.path
+
+    def __iter__(self) -> Iterator['ModuleImportsNode']:
+        """ iterate descendants; REMINDER: this method DOES NOT provide safeguards
+        against infinite recursion 
+        """
+        yield self
+        for _node in self.imports:
+            yield from _node
 
     def _graph_ml(
             self, 
