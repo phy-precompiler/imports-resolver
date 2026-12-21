@@ -266,7 +266,7 @@ class ModuleImportsNode:
                     continue
 
                 # get subgraph
-                imported_doc = _import_node.graph_ml()
+                imported_doc = _import_node.graph_ml(ignore_pruned=ignore_pruned)
                 imported_node_elements = imported_doc.findall('{*}graph/{*}node')
                 imported_main_node_element = imported_node_elements[0]
                 imported_edge_elements = imported_doc.findall('{*}graph/{*}edge')

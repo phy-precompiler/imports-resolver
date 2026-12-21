@@ -14,7 +14,7 @@ from tests._common import SRC_DIR, TEST_OUTPUT_DIR, TMP_DIR
 
 @pytest.mark.skip()
 def test_print_graphml():
-    entry_file = SRC_DIR / 'phy_imports_resolver' / 'resolver.py'
+    entry_file = SRC_DIR / 'phy_imports_resolver' / '_extractor.py'
     resolver = ImportResolver(project_dir=SRC_DIR)
     result = resolver.start(entry_file)
 
@@ -34,7 +34,7 @@ def test_draw_graphviz():
 
     try:
         result = resolver.start(entire_file)
-        graph_ml = result.graph_ml(ignore_pruned=True)
+        graph_ml = result.graph_ml(ignore_pruned=False)
         ET.indent(graph_ml, space=' ' * 2, level=0)
 
         nx_graph = nx.parse_graphml(
