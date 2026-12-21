@@ -1,6 +1,6 @@
 """Resolve imports of a python file or module, exclude site packages & builtin modules."""
 
-__version__ = '0.1.6rc1'
+__version__ = '0.1.6'
 __all__ = [
     'resolve',
     'FileModuleImportsNode',
